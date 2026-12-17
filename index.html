@@ -129,7 +129,6 @@ td.flash { animation:flash 1.6s ease-out; }
 .price { display:grid; grid-template-columns:10px 1fr auto; gap:5px; align-items:center; padding:3px 4px; border-radius:3px; color:var(--muted); text-decoration:none; font-size:15px; line-height:1.3; }
 .price .key { width:10px; height:10px; }
 .price .city { white-space:nowrap; overflow:hidden; font-size:14px; letter-spacing:-.03em; }
-.n { margin-left:4px; font-size:12px; font-weight:400; }
 .only-weekend col.off { width:7%; }
 .only-weekend td.off time { opacity:.5; }
 .none { display:block; padding:3px 4px; color:var(--muted); font-size:14px; }
@@ -137,9 +136,7 @@ a.price:hover { background:var(--sea); color:var(--ink); text-decoration:underli
 td.top a.price:hover { background:#fff; }
 .price.win { color:var(--ink); font-weight:800; }
 .solo .price { font-size:20px; grid-template-columns:1fr; }
-.solo .price .key { display:none; }
-.solo .price .city { order:1; font-size:0; }
-.solo .price .n { margin:0; font-size:13px; }
+.solo .price .key, .solo .price .city { display:none; }
 footer { margin-top:32px; color:var(--muted); font-size:15px; max-width:70ch; }
 #tip { position:fixed; z-index:9; pointer-events:none; background:var(--ink); color:var(--sea); padding:6px 10px; border-radius:4px; font-size:15px; white-space:nowrap; }
 .print-only { display:none; }
@@ -160,7 +157,6 @@ footer { margin-top:32px; color:var(--muted); font-size:15px; max-width:70ch; }
   .price { display:block; border-left:3px solid var(--c); border-radius:0; margin:3px 0 0 1px; padding:0 0 0 2px; font-size:12.5px; line-height:1.2; letter-spacing:-.03em; }
   .price .key { display:none; }
   .price .city { display:block; font-size:10px; letter-spacing:-.06em; white-space:normal; line-height:1.15; }
-  .n { margin-left:2px; font-size:10px; }
   .only-weekend .price { font-size:15px; letter-spacing:0; padding-left:5px; }
   .only-weekend .price .city { font-size:12px; white-space:nowrap; }
   .toolbar .picker { width:100%; }
@@ -218,7 +214,7 @@ footer { margin-top:32px; color:var(--muted); font-size:15px; max-width:70ch; }
       <label><input type="radio" name="when" value="weekend">주말 일정</label><label><input type="radio" name="when" value="all">모든 날짜</label>
     </fieldset>
     <fieldset class="seg" id="nights"><legend>박수</legend>
-      <label><input type="radio" name="nights" value="both">2박과 3박</label><label><input type="radio" name="nights" value="2">2박</label><label><input type="radio" name="nights" value="3">3박</label>
+      <label><input type="radio" name="nights" value="2">2박</label><label><input type="radio" name="nights" value="3">3박</label>
     </fieldset>
     <p class="hint" id="hint" aria-live="polite"></p>
   </div>
@@ -268,16 +264,16 @@ const days = [];
 for (let d = D.start; d <= D.end; d = addDays(d, 1)) days.push(d);
 const MD = iso => { const d = toDate(iso); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 const dow = iso => toDate(iso).getDay();
-const view = { when: "weekend", nights: "both" };
+const view = { when: "weekend", nights: "2" };
 try {
   const v = JSON.parse(localStorage.getItem(VIEW)) || {};
   if (["weekend", "all"].includes(v.when)) view.when = v.when;
-  if (["both", "2", "3"].includes(v.nights)) view.nights = v.nights;
+  if (["2", "3"].includes(v.nights)) view.nights = v.nights;
 } catch {}
-const nightsShown = () => view.nights === "both" ? D.nights : [+view.nights];
 // 토요일과 일요일이 모두 들어가는 일정인지. 2박은 금·토 출발, 3박은 목·금·토 출발이다.
 const coversWeekend = (d, n) => { const w = dow(d); return w <= 6 && w + n >= 7; };
-const tag = f => view.nights === "both" ? `${f.n}박` : "";
+// 주말 일정으로 출발할 수 있는 첫 요일: 2박은 금요일, 3박은 목요일
+const firstDay = () => 7 - view.nights;
 const trip = (d, n) => `${WEEK[dow(d)]}–${WEEK[dow(addDays(d, n))]}`;
 const google = (code, d, n) => "https://www.google.com/travel/flights?q=" +
   encodeURIComponent(`Nonstop flights from ${D.origin} to ${code} on ${d} through ${addDays(d, n)}`) + "&curr=KRW&hl=ko";
@@ -285,16 +281,16 @@ const google = (code, d, n) => "https://www.google.com/travel/flights?q=" +
 // 지금 고른 일정과 박수에 맞는 도시별 가격: fares[출발일] = { won, n }
 const city = {};
 function compute() {
+  const n = +view.nights;
   for (const c of D.cities) {
     const fares = {};
-    for (const d of days) for (const n of nightsShown()) {
+    for (const d of days) {
       const won = c.fares[n].prices[d];
-      if (won && (view.when === "all" || coversWeekend(d, n)) && !(fares[d]?.won <= won)) fares[d] = { won, n };
+      if (won && (view.when === "all" || coversWeekend(d, n))) fares[d] = { won, n };
     }
     const open = Object.keys(fares), best = open.length ? open.reduce((a, b) => fares[b].won < fares[a].won ? b : a) : null;
-    const dates = nightsShown().map(n => c.fares[n].fetched).filter(Boolean).sort();
     city[c.code] = { code: c.code, name: c.name, short: c.name.split(" ").pop(), count: open.length, fares, best,
-      low: best && fares[best].won, fetched: dates[0], any: D.nights.some(n => Object.keys(c.fares[n].prices).length) };
+      low: best && fares[best].won, fetched: c.fares[n].fetched, any: D.nights.some(n => Object.keys(c.fares[n].prices).length) };
   }
 }
 compute();
@@ -422,15 +418,14 @@ function drawMonths(list) {
         const d = `${m}-${String(num).padStart(2, "0")}`, td = el("td", { id: "d" + d }, el("time", { dateTime: d }, String(num)));
         if (i === 0) td.classList.add("sun");
         if (i === 6) td.classList.add("sat");
-        if (i < 4) td.classList.add("off");
+        if (i < firstDay()) td.classList.add("off");
         if (d < D.start || d > D.end) td.classList.add("out");
-        else if (!lowest[d]) { if (list.length && !(weekend && i < (view.nights === "2" ? 5 : 4))) td.append(el("span", { className: "none" }, "–")); }
+        else if (!lowest[d]) { if (list.length && !(weekend && i < firstDay())) td.append(el("span", { className: "none" }, "–")); }
         else {
           if (lowest[d] === order[0]) td.classList.add("top");
           else if (lowest[d] <= tenth) td.classList.add("cheap");
           for (const c of list) {
             const f = c.fares[d], name = el("span", { className: "city" }, c.short);
-            if (f && tag(f)) name.append(el("span", { className: "n" }, tag(f)));
             const inner = [el("span", { className: "key" }), name, el("span", { className: "won" }, f ? won(f.won) : "–")];
             const cls = "price" + (f?.won === lowest[d] ? " win" : ""), style = { "--c": c.color };
             td.append(f ? el("a", { className: cls, style, target: "_blank", rel: "noopener", href: google(c.code, d, f.n),
@@ -444,7 +439,7 @@ function drawMonths(list) {
     }
     const head = el("thead", {}, el("tr", {}, ...[...WEEK].map(w => el("th", { scope: "col" }, w))));
     return el("section", { className: "month", id: "m" + m }, el("h2", {}, `${y}년 ${mon}월`),
-      el("table", {}, el("colgroup", {}, ...[...WEEK].map((_, i) => el("col", { className: i < 4 ? "off" : "" }))), head, body));
+      el("table", {}, el("colgroup", {}, ...[...WEEK].map((_, i) => el("col", { className: i < firstDay() ? "off" : "" }))), head, body));
   }));
 }
 
@@ -456,7 +451,7 @@ function draw() {
   }
   $("hint").textContent = full ? `${MAX}곳까지 볼 수 있습니다. 다른 도시를 보려면 하나를 빼세요.`
     : `직항 도시 ${D.cities.length}곳 중 ${list.length}곳을 보고 있습니다.`;
-  $("lede").textContent = `${say(D.start)}부터 ${say(D.end)}까지 출발하는 ${nightsShown().map(n => n + "박").join("·")} 직항 왕복, 1인 최저가`;
+  $("lede").textContent = `${say(D.start)}부터 ${say(D.end)}까지 출발하는 ${view.nights}박 직항 왕복, 1인 최저가`;
   drawFares(list);
   drawWeekends(list);
   drawMonths(list);
