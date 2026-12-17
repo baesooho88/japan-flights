@@ -1,0 +1,31 @@
+name: 가격 업데이트
+
+on:
+  schedule:
+    - cron: "30 22 * * *"  # 한국 시간 매일 07:30 (GitHub 사정으로 늦어질 수 있음)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Seoul  # 날짜 계산을 한국 날짜로
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 cheap_flight.py --selftest
+      - run: python3 cheap_flight.py --no-open
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      - name: 올리기
+        run: |
+          git config user.name "flight calendar"
+          git config user.email "calendar@example.invalid"
+          git add index.html prices.json
+          git commit -qm "$(date +%F) prices" || exit 0
+          git push -q
