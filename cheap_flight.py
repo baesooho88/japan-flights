@@ -1,11 +1,9 @@
 """부산에서 직항으로 가는 일본 도시들의 2박, 3박 왕복 최저가를 달력으로 보여준다 (Google 항공권, SerpApi).
 
 매일 GitHub Actions(.github/workflows/update.yml)가 가격을 받아 index.html과 prices.json을 올린다.
-PC는 그 결과를 받아 휴대폰용 PDF만 만든다.
 
 사용법:
     python cheap_flight.py --no-open    # GitHub에서 매일 실행: 가격 조회, index.html 생성
-    py cheap_flight.py --pdf            # PC에서 매일 실행: 최신 달력을 받아 PDF로 저장 (조회 없음)
     py cheap_flight.py --selftest       # 가짜 데이터로 자체 점검
 
 키: GitHub 저장소 Secret SERPAPI_KEY. PC에서 조회해 볼 때는 이 폴더 바깥(상위 폴더)의 .env에 SERPAPI_KEY=키
@@ -14,10 +12,7 @@ PC는 그 결과를 받아 휴대폰용 PDF만 만든다.
 import calendar
 import json
 import os
-import subprocess
 import sys
-import tempfile
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -40,8 +35,7 @@ NO_CALENDAR = ["KMJ"]  # SerpApi 달력이 빈 결과만 줘서 조회하지 않
 SERPAPI = "https://serpapi.com"
 HERE = Path(__file__).parent
 PAGE, CACHE, OUT = HERE / "page.html", HERE / "prices.json", HERE / "index.html"
-PHONE_PDF = Path(r"G:\내 드라이브\항공권 달력.pdf")  # Google Drive가 휴대폰과 동기화한다
-EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+
 
 
 def load_key(name):
@@ -122,46 +116,6 @@ def build_page(cache, start, end):
     return PAGE.read_text(encoding="utf-8").replace("__DATA__", text)
 
 
-def save_pdf():
-    """휴대폰에서 볼 PDF를 Google Drive에 저장한다. 실패해도 PC 달력에는 영향이 없다."""
-    # PC를 막 켰을 때는 G: 드라이브가 늦게 나타난다
-    for _ in range(24):
-        if PHONE_PDF.parent.exists():
-            break
-        time.sleep(5)
-    if not PHONE_PDF.parent.exists() or not EDGE.exists():
-        print("휴대폰용 PDF는 건너뜁니다 (Google Drive가 꺼져 있거나 Edge가 없음).")
-        return
-    # 쓰고 있는 Edge와 부딪히지 않게 임시 프로필로 실행한다
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        made = Path(tmp) / "out.pdf"
-        try:
-            subprocess.run([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={tmp}/profile",
-                            "--no-pdf-header-footer", f"--print-to-pdf={made}", OUT.as_uri()],
-                           timeout=90, capture_output=True, check=True)
-            # Edge는 PDF를 다 쓰기 전에 먼저 종료되기도 한다
-            for _ in range(60):
-                if made.exists() and made.read_bytes().rstrip().endswith(b"%%EOF"):
-                    break
-                time.sleep(1)
-            PHONE_PDF.write_bytes(made.read_bytes())
-        except (OSError, subprocess.SubprocessError) as e:
-            print(f"휴대폰용 PDF를 저장하지 못했습니다: {e}")
-            return
-    print(f"휴대폰용: {PHONE_PDF}")
-
-
-def pull_and_pdf():
-    """PC용: GitHub가 만든 최신 달력을 받아 PDF로 저장한다."""
-    try:
-        subprocess.run(["git", "-C", str(HERE), "pull", "-q", "--ff-only", "origin", "main"], timeout=180, check=True,
-                       capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.SubprocessError) as e:
-        detail = (getattr(e, "stderr", None) or b"").decode(errors="replace").strip()
-        print(f"최신 달력을 받지 못해 가지고 있는 달력으로 만듭니다: {detail or e}")
-    save_pdf()
-
-
 def selftest():
     today = date(2026, 12, 17)
     assert daily_budget({"total_searches_left": 227, "plan_renewal_date": "2027-01-16"}, today) == 7
@@ -197,8 +151,6 @@ def selftest():
 def main():
     if "--selftest" in sys.argv:
         return selftest()
-    if "--pdf" in sys.argv:
-        return pull_and_pdf()
     key = load_key("SERPAPI_KEY")
     if not key:
         sys.exit("SERPAPI_KEY가 없습니다. GitHub 저장소 Secret이나 상위 폴더 .env에 넣어주세요")
