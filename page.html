@@ -497,7 +497,7 @@ function draw() {
   drawMonths(list);
 }
 
-$("foot").textContent = `${D.start} 업데이트. 달력 날짜는 출발일입니다. Google 항공권에서 받은 가격이라 예약할 때 달라질 수 있고, 수하물 요금은 빠져 있을 수 있습니다.`;
+$("foot").textContent = `${D.start} 업데이트. 달력 날짜는 출발일입니다. Google 항공권에서 받은 가격이라 예약할 때 달라질 수 있고, 수하물 요금은 빠져 있을 수 있습니다. 개인이 만든 비공식 페이지로 Google, 스카이스캐너와 관계가 없고, 예약과 결제는 각 사이트에서 합니다. 방문자 정보는 모으지 않으며, 고른 도시와 보기 설정은 이 기기에만 저장됩니다.`;
 
 document.addEventListener("click", e => { if (!$("picker").contains(e.target)) $("picker").open = false; });
 document.addEventListener("keydown", e => {

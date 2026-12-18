@@ -17,7 +17,7 @@ jobs:
     env:
       TZ: Asia/Seoul  # 날짜 계산을 한국 날짜로
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0, 고정해 두어 남이 바꾼 코드가 끼어들지 않게 한다
       - run: python3 cheap_flight.py --selftest
       - run: python3 cheap_flight.py --no-open
         env:
