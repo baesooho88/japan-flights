@@ -73,15 +73,21 @@ button:active, summary:active, #compare a:active { transform:translateY(1px); }
 .hint { color:var(--muted); font-size:15px; margin:12px 0 0; }
 .hint:empty { display:none; }
 
-/* 가장 싼 주말(날) */
+/* 도시별로 가장 싼 주말 */
 .view { margin-top:40px; }
-.answer h2 { margin:0; color:var(--muted); font-size:18px; font-weight:500; }
-.answer strong { display:block; margin:4px 0 8px; font-size:72px; font-weight:400; line-height:1.1; letter-spacing:-.045em; color:var(--glow); white-space:nowrap; }
-.answer strong span { font-size:.45em; margin-left:4px; letter-spacing:0; }
-.answer p { margin:0; font-size:17px; }
-.answer button, #compare a.first { background:var(--ink); color:var(--on-ink); border:0; border-radius:99px; font-weight:600; }
-.answer button { min-height:48px; margin-top:24px; padding:12px 24px; }
-.answer button:hover, #compare a.first:hover { background:var(--glow); }
+.answer { max-width:640px; }
+.answer h2 { margin:0; font-size:20px; line-height:1.3; }
+.answer p { margin:4px 0 0; color:var(--muted); font-size:15px; }
+.answer ul { list-style:none; margin:12px 0 0; padding:0; }
+.answer li { border-top:1px solid var(--line); }
+.answer li > * { display:grid; grid-template-columns:1fr auto; gap:0 12px; align-items:baseline; width:100%; min-height:48px; padding:12px 0; border:0; background:none; text-align:left; }
+.answer b { font-size:18px; font-weight:500; }
+.answer strong { font-size:32px; font-weight:400; line-height:1.2; letter-spacing:-.04em; text-align:right; white-space:nowrap; }
+.answer strong span { font-size:.55em; margin-left:2px; letter-spacing:0; }
+.answer small { color:var(--muted); font-size:14px; }
+.answer .off { text-align:right; }
+.off.down { color:var(--glow); font-weight:500; }
+.answer button:hover strong, .answer button:hover b { color:var(--glow); }
 
 /* 표 공통 */
 table { width:100%; border-collapse:collapse; table-layout:fixed; }
@@ -105,7 +111,6 @@ th { font-weight:500; font-size:14px; text-align:left; padding:8px; color:var(--
 .weekends td small { font-size:13px; }
 .weekends .win { color:var(--ink); }
 .weekends .win b { font-weight:600; }
-.weekends td.cheap a { background:var(--cheap); }
 .weekends td.top a { background:var(--glow-soft); color:var(--glow); }
 .weekends td a:hover { background:var(--raised); color:var(--ink); }
 .weekends td a:active { background:var(--line); }
@@ -120,6 +125,8 @@ th { font-weight:500; font-size:14px; text-align:left; padding:8px; color:var(--
 .low b { display:block; font-size:28px; font-weight:500; line-height:1.2; letter-spacing:-.03em; }
 .low span { color:var(--muted); font-size:15px; text-decoration:underline; text-underline-offset:3px; }
 .low:hover span { color:var(--ink); }
+.fare .off { display:block; color:var(--muted); font-size:14px; }
+.fare .off.down { color:var(--glow); }
 .fare p { margin:4px 0 0; color:var(--muted); font-size:14px; }
 .strip { display:flex; align-items:flex-end; height:72px; cursor:pointer; }
 .strip i { flex:1; height:100%; display:flex; align-items:flex-end; border:solid transparent; border-width:0 1px; }
@@ -170,7 +177,8 @@ footer { margin-top:40px; color:var(--muted); font-size:14px; max-width:70ch; }
 #compare p b { color:var(--glow); font-size:28px; font-weight:500; letter-spacing:-.03em; }
 #compare a, #compare button { display:block; width:100%; min-height:48px; margin-top:12px; padding:12px; border:1px solid var(--muted); border-radius:99px; text-align:center; text-decoration:none; color:var(--ink); background:none; font-weight:600; line-height:1.4; }
 #compare a:hover, #compare button:hover { background:var(--line); }
-#compare a.first { margin-top:20px; border-color:transparent; color:var(--on-ink); }
+#compare a.first { margin-top:20px; border-color:transparent; background:var(--ink); color:var(--on-ink); }
+#compare a.first:hover { background:var(--glow); }
 #compare a + p { margin-top:16px; font-size:15px; }
 #compare button { border-color:transparent; color:var(--muted); font-weight:500; }
 
@@ -178,7 +186,6 @@ footer { margin-top:40px; color:var(--muted); font-size:14px; max-width:70ch; }
 @media (min-width:980px) {
   .weekend:not(:has(.many)) { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,8fr); gap:40px; align-items:start; }
   .weekend:not(:has(.many)) .answer { position:sticky; top:40px; padding-top:20px; }
-  .weekend:not(:has(.many)) .answer strong { font-size:64px; }
   .weekend:not(:has(.many)) .weekends { margin-top:0; }
 }
 @media (max-width:760px) {
@@ -190,7 +197,6 @@ footer { margin-top:40px; color:var(--muted); font-size:14px; max-width:70ch; }
   .picker summary::after { width:7px; height:7px; margin:0 4px 4px; }
   .menu { left:8px; right:8px; width:auto; }
   .view { margin-top:32px; }
-  .answer strong { font-size:clamp(52px,16vw,62px); }
   .weekends { margin:32px -8px 0; padding:20px 12px 8px; }
   .weekends th { padding:8px 4px; letter-spacing:-.04em; }
   .weekends th:first-child { width:66px; }
@@ -327,6 +333,20 @@ function compute() {
   }
 }
 compute();
+const sats = days.filter(d => dow(d) === 6);
+// 한 도시가 그 주말에 가장 싼 일정
+const weekendBest = (c, sat) => [-2, -1, 0].map(o => addDays(sat, o)).filter(d => c.fares[d])
+  .map(d => ({ d, ...c.fares[d] })).sort((a, b) => a.won - b.won)[0];
+// 그 도시의 보통 가격(3개월 중간값)보다 몇 % 싼지. 가격이 나온 날이 절반이 안 되면 비교하지 않는다(null).
+function discount(c) {
+  const weekend = view.when === "weekend", all = weekend ? sats : days;
+  const ps = all.map(d => (weekend ? weekendBest(c, d) : c.fares[d])?.won).filter(Boolean).sort((a, b) => a - b);
+  if (ps.length < all.length / 2) return null;
+  const mid = ps.length >> 1, usual = ps.length % 2 ? ps[mid] : (ps[mid - 1] + ps[mid]) / 2;
+  return Math.round((1 - c.low / usual) * 100);
+}
+const offText = (c, word) => { const n = discount(c); return el("small", { className: n > 0 ? "off down" : "off" },
+  n === null ? "비교할 가격 부족" : n > 0 ? `보통 ${word}보다 ${n}% 쌈` : `보통 ${word}과 비슷`); };
 const ranked = () => Object.values(city).sort((a, b) => (a.low ?? Infinity) - (b.low ?? Infinity));
 const months = [...new Set(days.map(d => d.slice(0, 7)))];
 
@@ -374,27 +394,28 @@ function jump(day) {
   setTimeout(() => cell.classList.remove("flash"), 1700);
 }
 
-// 고른 도시 중 가장 싼 일정 하나를 맨 위에 보여준다
+// 가까운 도시가 늘 이기지 않도록, 가격이 아니라 그 도시치고 얼마나 싼지로 줄을 세운다
 function drawAnswer(list) {
-  const c = list.filter(c => c.low).sort((a, b) => a.low - b.low)[0];
-  if (!c) {
-    $("answer").replaceChildren(el("p", {}, list.length ? "이 조건에 맞는 직항 가격이 없습니다. 다른 도시나 박수를 골라 보세요."
-      : "오른쪽 위 ‘도시’에서 도시를 추가하면 가장 싼 일정이 여기에 나타납니다."));
+  if (!list.length) {
+    $("answer").replaceChildren(el("p", {}, "오른쪽 위 ‘도시’에서 도시를 추가하면 도시별로 가장 싼 주말이 여기에 나타납니다."));
     return;
   }
-  const d = c.best, weekend = view.when === "weekend";
-  $("answer").replaceChildren(
-    el("h2", {}, `가장 싼 ${weekend ? "주말" : "날"}, ${c.name}`),
-    el("strong", {}, won(c.low), el("span", {}, "원")),
-    el("p", {}, `${say(d)} 출발, ${say(addDays(d, c.fares[d].n))} 귀국`),
-    el("button", { type: "button", onclick: e => compare(e, c, d) }, "예약처 보기"));
+  const order = c => c.low ? discount(c) ?? -1 : -2;
+  const rows = [...list].sort((a, b) => order(b) - order(a) || a.low - b.low).map(c => el("li", {}, c.low
+    ? el("button", { type: "button", title: "예약처 보기", onclick: e => compare(e, c, c.best) },
+        el("b", {}, c.name), el("strong", {}, won(c.low), el("span", {}, "원")),
+        el("small", {}, `${say(c.best)} 출발`), offText(c, "주말"))
+    : el("div", {}, el("b", {}, c.name), el("small", {}, "직항 가격 없음"))));
+  $("answer").replaceChildren(el("h2", {}, "도시별 가장 싼 주말"),
+    el("p", {}, "많이 내린 순서입니다. 누르면 예약처가 열립니다."), el("ul", {}, ...rows));
 }
 
 function drawLegend() {
   const weekend = view.when === "weekend", word = weekend ? "주말" : "날";
   $("legend").replaceChildren(
-    el("li", {}, el("i", { className: "top" }), `가장 싼 ${word}`),
-    el("li", {}, el("i"), weekend ? "그 도시에서 가장 싼 주말" : "싼 날 10위 안"),
+    el("li", {}, el("i", { className: "top" }), weekend ? "그 도시에서 가장 싼 주말" : "가장 싼 날"),
+    ...(weekend ? [] : [el("li", {}, el("i"), "싼 날 10위 안")]),
+    el("li", {}, `보통 ${word}은 앞으로 3개월 가격의 중간값`),
     el("li", {}, `굵은 글씨는 그 ${word} 가장 싼 도시`),
     el("li", {}, "– 표시는 직항이 없거나 매진 등으로 가격이 없는 날"),
     el("li", {}, "가격을 누르면 스카이스캐너와 Google 항공권에서 확인할 수 있습니다"));
@@ -418,6 +439,7 @@ function drawFares(list) {
       c.low ? el("button", { className: "low", type: "button", title: "달력에서 보기", onclick: () => jump(c.best) },
         el("b", {}, `${won(c.low)}원`), el("span", {}, `${say(c.best)} 출발 ${c.fares[c.best].n}박`))
         : el("p", {}, "이 조건에 맞는 직항 가격이 없습니다"));
+    if (c.low) info.append(offText(c, "날"));
     if (c.fetched && c.fetched !== D.start) info.append(el("p", {}, `${say(c.fetched)} 조회한 가격`));
     return el("div", { className: "fare", style: { "--c": c.color } }, info, strip,
       el("button", { className: "drop", type: "button", ariaLabel: `${c.name} 빼기`, title: "빼기", onclick: () => toggle(c.code) }, "×"));
@@ -430,12 +452,10 @@ function drawFares(list) {
 function drawWeekends(list) {
   const box = $("weekends");
   const rows = [];
-  for (const sat of days.filter(d => dow(d) === 6)) {
-    const best = list.map(c => [-2, -1, 0].map(o => addDays(sat, o)).filter(d => c.fares[d])
-      .map(d => ({ d, ...c.fares[d] })).sort((a, b) => a.won - b.won)[0]);
+  for (const sat of sats) {
+    const best = list.map(c => weekendBest(c, sat));
     rows.push({ sat, best, low: Math.min(...best.map(b => b?.won ?? Infinity)) });
   }
-  const lowest = Math.min(...rows.map(r => r.low));
   const head = el("tr", {}, el("th", { scope: "col" }, "주말"), ...list.map(c => {
     const th = el("th", { scope: "col" }, c.short);
     if (c.fetched && c.fetched !== D.start) th.append(el("small", {}, `${+c.fetched.slice(5, 7)}/${+c.fetched.slice(8)} 조회`));
@@ -443,7 +463,7 @@ function drawWeekends(list) {
   }));
   const body = rows.map(r => el("tr", {}, el("th", { scope: "row" }, MD(r.sat)), ...r.best.map((b, i) => {
     if (!b) return el("td", {}, el("span", {}, "–"));
-    return el("td", { className: b.won === lowest ? "top" : b.won === list[i].low ? "cheap" : "" },
+    return el("td", { className: b.won === list[i].low ? "top" : "" },
       el("a", { className: b.won === r.low ? "win" : "", target: "_blank", rel: "noopener", href: google(list[i].code, b.d, b.n),
         onclick: e => compare(e, list[i], b.d),
         title: `${list[i].name} ${say(b.d)} 출발, ${say(addDays(b.d, b.n))} 귀국` },
@@ -513,6 +533,7 @@ function draw() {
   // 같은 가격을 두 번 보여주지 않도록, 주말 일정은 표로만 모든 날짜는 달력으로만 보여준다
   const weekend = view.when === "weekend";
   $("view").className = weekend ? "view weekend" : "view";
+  $("view").hidden = !weekend && list.length > 0;  // 모든 날짜에서는 아래 막대 줄이 도시별 최저가를 보여준다
   $("weekends").hidden = !weekend || !list.length;
   $("fares").hidden = $("months").hidden = weekend || !list.length;
   $("legend").hidden = !list.length;
