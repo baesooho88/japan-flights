@@ -1,6 +1,6 @@
 {
-  "name": "부산 출발 일본 항공권 달력",
-  "short_name": "항공권 달력",
+  "name": "수호일본여행",
+  "short_name": "수호일본여행",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

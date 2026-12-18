@@ -8,12 +8,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>부산 출발 일본 직항 최저가</title>
+<title>수호일본여행</title>
 <meta name="description" content="부산에서 일본으로 가는 직항 왕복 최저가를 주말별로 비교합니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://baesooho88.github.io/japan-flights/">
-<meta property="og:title" content="부산에서 떠나는 주말 일본">
-<meta property="og:description" content="일본 직항 왕복 최저가를 주말별로 비교합니다. 언제, 어디로 가면 싼지 한눈에 볼 수 있습니다.">
+<meta property="og:title" content="수호일본여행">
+<meta property="og:description" content="부산에서 일본 가는 직항 왕복 최저가를 주말별로 비교합니다. 언제, 어디로 가면 싼지 한눈에 볼 수 있습니다.">
 <meta property="og:image" content="https://baesooho88.github.io/japan-flights/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -225,7 +225,7 @@ footer { margin-top:40px; color:var(--muted); font-size:14px; max-width:70ch; }
 </head>
 <body>
 <main>
-  <h1>부산에서 떠나는 주말 일본</h1>
+  <h1>수호일본여행</h1>
   <p class="lede" id="lede"></p>
 
   <div class="toolbar">
@@ -507,7 +507,7 @@ function draw() {
   $("hint").textContent = full ? `${MAX}곳까지 볼 수 있습니다. 다른 도시를 보려면 하나를 빼세요.`
     : "";
   $("pick").textContent = `도시 ${list.length}곳`;
-  $("lede").textContent = `${view.nights}박 직항 왕복, 1인 최저가`;
+  $("lede").textContent = `부산에서 일본, ${view.nights}박 직항 왕복 1인 최저가`;
   drawAnswer(list);
   drawLegend();
   // 같은 가격을 두 번 보여주지 않도록, 주말 일정은 표로만 모든 날짜는 달력으로만 보여준다
