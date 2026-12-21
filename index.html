@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f1219">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<meta name="theme-color" content="#e9ebee">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <title>수호일본여행</title>
@@ -19,21 +19,25 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap">
 <style>
-/* Hallmark · theme: Dusk (by request: 밤 비행) · genre: modern-minimal · shape: app screen · screen: 주말별 최저가 표와 달력 · signature: 밤하늘 위의 최저가 · v2.0.0 */
+/* Hallmark · theme: custom (탑승권) · genre: modern-minimal · shape: app screen · screen: 도시별 탑승권, 주말별 표와 달력 · signature: 도시마다 색이 다른 탑승권 · v2.0.0 */
 :root {
-  color-scheme: dark;
-  --font:"Wix Madefor Display","Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;  /* 숫자와 영문은 Wix Madefor, 한글은 Pretendard */
-  --night:#0f1219; --panel:#181c26; --raised:#242a38; --line:#2a303d;
-  --ink:#f4f2ee; --muted:#a2a9b9; --on-ink:#0f1219;
-  --glow:#ffcb9e; --glow-soft:#40301f; --cheap:#262e42;
-  --sun:#ff9a90; --sat:#93c1ff; --focus:#a9b6ff; --backdrop:rgb(5 7 11 / .7);
-  --s0:#338ced; --s1:#e76624; --s2:#00a888; --s3:#9887ef; --s4:#e24d8b;
+  color-scheme: light;
+  --font:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;
+  --code:"Space Grotesk","Pretendard Variable",sans-serif;  /* 공항 코드 */
+  --ground:#e9ebee; --panel:#fdfdfe; --raised:#dde1e6; --line:#dfe2e7;
+  --ink:#14161a; --muted:#585e68; --on-ink:#fdfdfe;
+  --accent:#b8380f; --accent-soft:#ffe0d5; --cheap:#eceff4;
+  --sun:#c2332b; --sat:#1f5fa8; --focus:#1f5fa8; --backdrop:rgb(20 22 26 / .5);
+  /* 도시 고유 색. 밝기가 모두 같아 어두운 글씨가 똑같이 잘 읽힌다 */
+  --on-ticket:#14161a;
+  --FUK:#fd6a3a; --KIX:#679cff; --NRT:#0bbc76; --HND:#a884ff; --CTS:#04aee0; --OKA:#08b6af; --NGO:#c79608;
+  --KMJ:#fe6270; --MYJ:#e38305; --TAK:#a2a705; --FSZ:#66b725; --KOJ:#f164af; --NGS:#d76ede;
 }
 * { box-sizing:border-box; }
 html, body { overflow-x:clip; }
-body { margin:0; background:var(--night); color:var(--ink); font:400 16px/1.5 var(--font); font-variant-numeric:tabular-nums; word-break:keep-all; }
+body { margin:0; background:var(--ground); color:var(--ink); font:400 16px/1.5 var(--font); font-variant-numeric:tabular-nums; word-break:keep-all; }
 main { max-width:1120px; margin:0 auto; padding:32px 24px 72px; }
 h1, h2 { text-wrap:balance; font-weight:600; letter-spacing:-.02em; }
 h1 { font-size:20px; line-height:1.3; margin:0; }
@@ -52,7 +56,7 @@ button:active, summary:active, #compare a:active { transform:translateY(1px); }
 .seg input { position:absolute; opacity:0; width:1px; height:1px; }
 .seg label:has(:focus-visible) { outline:3px solid var(--focus); outline-offset:-2px; border-radius:6px; }
 #when { gap:24px; }
-#when label:has(:checked) { box-shadow:0 2px 0 var(--glow); }
+#when label:has(:checked) { box-shadow:0 2px 0 var(--ink); }
 #nights { margin-left:auto; }
 #nights label { padding:0 12px; }
 #nights label:has(:checked)::before { content:""; position:absolute; z-index:-1; inset:8px 0; border-radius:99px; background:var(--raised); }
@@ -60,12 +64,12 @@ button:active, summary:active, #compare a:active { transform:translateY(1px); }
 .picker summary::-webkit-details-marker { display:none; }
 .picker summary::after { content:""; width:8px; height:8px; margin:0 4px 4px 8px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
 .picker[open] summary::after { transform:rotate(225deg); margin-bottom:-4px; }
-.menu { position:absolute; z-index:5; top:calc(100% + 8px); right:0; width:420px; max-width:100%; max-height:min(600px,70vh); overflow:auto; background:var(--raised); border-radius:20px; padding:8px 0; box-shadow:0 24px 64px var(--backdrop); }
+.menu { position:absolute; z-index:5; top:calc(100% + 8px); right:0; width:420px; max-width:100%; max-height:min(600px,70vh); overflow:auto; background:var(--panel); border-radius:20px; padding:8px 0; box-shadow:0 24px 64px var(--backdrop); }
 .menu ul { list-style:none; margin:0; padding:0; }
 .menu li { display:flex; align-items:center; padding-right:8px; }
-.menu li:hover { background:var(--line); }
+.menu li:hover { background:var(--ground); }
 .menu label { flex:1; min-height:48px; display:grid; grid-template-columns:20px 1fr auto; gap:12px; align-items:center; padding-left:20px; cursor:pointer; }
-.menu input { width:20px; height:20px; margin:0; accent-color:var(--glow); }
+.menu input { width:20px; height:20px; margin:0; accent-color:var(--ink); }
 .menu label:has(:disabled) { opacity:.55; cursor:not-allowed; }
 .menu small { color:var(--muted); font-size:13px; margin-left:4px; }
 .menu li > a, .menu button { min-height:44px; padding:8px; border:0; background:none; color:var(--muted); font-size:14px; line-height:28px; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
@@ -73,21 +77,45 @@ button:active, summary:active, #compare a:active { transform:translateY(1px); }
 .hint { color:var(--muted); font-size:15px; margin:12px 0 0; }
 .hint:empty { display:none; }
 
-/* 도시별로 가장 싼 주말 */
-.view { margin-top:40px; }
-.answer { max-width:640px; }
+/* 도시별 탑승권. 첫 장은 크게, 나머지는 오른쪽에 절취선이 있는 작은 표로 */
+.view { margin-top:32px; }
 .answer h2 { margin:0; font-size:20px; line-height:1.3; }
 .answer p { margin:4px 0 0; color:var(--muted); font-size:15px; }
-.answer ul { list-style:none; margin:12px 0 0; padding:0; }
-.answer li { border-top:1px solid var(--line); }
-.answer li > * { display:grid; grid-template-columns:1fr auto; gap:0 12px; align-items:baseline; width:100%; min-height:48px; padding:12px 0; border:0; background:none; text-align:left; }
-.answer b { font-size:18px; font-weight:500; }
-.answer strong { font-size:32px; font-weight:400; line-height:1.2; letter-spacing:-.04em; text-align:right; white-space:nowrap; }
-.answer strong span { font-size:.55em; margin-left:2px; letter-spacing:0; }
-.answer small { color:var(--muted); font-size:14px; }
-.answer .off { text-align:right; }
-.off.down { color:var(--glow); font-weight:500; }
-.answer button:hover strong, .answer button:hover b { color:var(--glow); }
+.answer ul { list-style:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); gap:12px; }
+.answer li { display:grid; min-width:0; }
+.answer li:first-child { grid-row:span 2; }
+.ticket { display:grid; grid-template-columns:1fr 132px; width:100%; border:0; border-radius:16px; padding:0; background:none; color:var(--on-ticket); text-align:left; transition:transform .15s; }
+.ticket:hover { transform:translateY(-2px); }
+.ticket:active { transform:translateY(1px); }
+.trip, .stub { background:var(--c); --cut:var(--ink) 9px; }
+.trip { display:grid; grid-template-columns:auto 1fr auto; gap:0 12px; align-content:center; align-items:center; padding:16px; border-radius:16px 0 0 16px;
+  -webkit-mask:radial-gradient(circle at 100% 0,transparent 8px,var(--cut)) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 8px,var(--cut)) bottom/100% 51% no-repeat; }
+.stub { display:grid; align-content:center; padding:16px 12px; border-left:2px dashed color-mix(in srgb,var(--on-ticket) 40%,transparent); border-radius:0 16px 16px 0; text-align:right;
+  -webkit-mask:radial-gradient(circle at 0 0,transparent 8px,var(--cut)) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 8px,var(--cut)) bottom/100% 51% no-repeat; }
+.trip b { font:700 28px/1 var(--code); letter-spacing:-.04em; }
+.trip i { height:2px; background:currentColor; position:relative; }
+.trip i::after { content:""; position:absolute; right:0; top:-3px; width:8px; height:8px; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg); }
+.trip span { grid-column:1 / 3; margin-top:8px; font-size:14px; font-weight:600; line-height:1.3; }
+.trip span:nth-of-type(even) { grid-column:3; text-align:right; }
+.trip b:last-of-type { text-align:right; }
+.trip .when { margin-top:0; font-size:13px; font-weight:500; letter-spacing:-.03em; white-space:nowrap; }
+.stub strong { font-size:21px; font-weight:800; line-height:1.2; letter-spacing:-.03em; white-space:nowrap; }
+.stub small { font-size:13px; font-weight:600; line-height:1.3; }
+.stub .go { display:none; }
+.ticket.blank { grid-template-columns:1fr auto; align-items:center; align-self:start; gap:12px; padding:16px; background:var(--panel); color:var(--muted); font-size:15px; }
+.ticket.blank:hover { transform:none; }
+li:first-child > button.ticket { grid-template-columns:1fr; grid-template-rows:1fr auto; }
+li:first-child > button .trip { padding:24px 20px; border-radius:20px 20px 0 0;
+  -webkit-mask:radial-gradient(circle at 0 100%,transparent 11px,var(--ink) 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 100%,transparent 11px,var(--ink) 12px) right/51% 100% no-repeat; }
+li:first-child > button .stub { grid-template-columns:1fr auto; align-items:center; gap:0 12px; padding:16px 20px 20px; border-left:0; border-top:2px dashed color-mix(in srgb,var(--on-ticket) 40%,transparent); border-radius:0 0 20px 20px; text-align:left;
+  -webkit-mask:radial-gradient(circle at 0 0,transparent 11px,var(--ink) 12px) left/51% 100% no-repeat,radial-gradient(circle at 100% 0,transparent 11px,var(--ink) 12px) right/51% 100% no-repeat; }
+li:first-child > button .trip b { font-size:clamp(50px,15.5vw,60px); }
+li:first-child > button .trip i::after { width:12px; height:12px; top:-5px; }
+li:first-child > button .trip span { margin-top:12px; font-size:16px; }
+li:first-child > button .trip .when { margin-top:4px; font-size:15px; }
+li:first-child > button .stub strong { font-size:32px; }
+li:first-child > button .stub small { grid-row:2; font-size:14px; }
+li:first-child > button .stub .go { display:block; grid-area:1 / 2 / 3; padding:12px 16px; border-radius:12px; background:var(--on-ticket); color:var(--on-ink); font-size:15px; font-weight:600; }
 
 /* 표 공통 */
 table { width:100%; border-collapse:collapse; table-layout:fixed; }
@@ -111,8 +139,11 @@ th { font-weight:500; font-size:14px; text-align:left; padding:8px; color:var(--
 .weekends td small { font-size:13px; }
 .weekends .win { color:var(--ink); }
 .weekends .win b { font-weight:600; }
-.weekends td.top a { background:var(--glow-soft); color:var(--glow); }
+.weekends td.top a { background:var(--c); color:var(--on-ticket); }
+.weekends td.top b { font-weight:600; }
+.weekends thead .key { margin-right:8px; }
 .weekends td a:hover { background:var(--raised); color:var(--ink); }
+.weekends td.top a:hover { background:var(--c); color:var(--on-ticket); text-decoration:underline; text-underline-offset:3px; }
 .weekends td a:active { background:var(--line); }
 
 /* 고른 도시의 3개월 가격 */
@@ -126,13 +157,13 @@ th { font-weight:500; font-size:14px; text-align:left; padding:8px; color:var(--
 .low span { color:var(--muted); font-size:15px; text-decoration:underline; text-underline-offset:3px; }
 .low:hover span { color:var(--ink); }
 .fare .off { display:block; color:var(--muted); font-size:14px; }
-.fare .off.down { color:var(--glow); }
+.fare .off.down { color:var(--accent); }
 .fare p { margin:4px 0 0; color:var(--muted); font-size:14px; }
 .strip { display:flex; align-items:flex-end; height:72px; cursor:pointer; }
 .strip i { flex:1; height:100%; display:flex; align-items:flex-end; border:solid transparent; border-width:0 1px; }
 .strip i::before { content:""; width:100%; height:var(--h); background:var(--c); opacity:.6; border-radius:2px 2px 0 0; }
 .strip i:hover::before { opacity:1; }
-.strip i.best::before { opacity:1; background:var(--glow); }
+.strip i.best::before { opacity:1; background:var(--ink); }
 .drop { width:44px; height:44px; border:0; border-radius:99px; background:none; color:var(--muted); font-size:24px; line-height:1; align-self:center; }
 .drop:hover { background:var(--raised); color:var(--ink); }
 .axis div { grid-column:2; display:flex; }
@@ -141,7 +172,7 @@ th { font-weight:500; font-size:14px; text-align:left; padding:8px; color:var(--
 /* 달력 */
 .legend { display:flex; flex-wrap:wrap; gap:4px 24px; margin:20px 0 0; padding:0; list-style:none; color:var(--muted); font-size:14px; }
 .legend i { display:inline-block; width:24px; height:14px; margin-right:8px; border-radius:4px; vertical-align:-2px; background:var(--cheap); box-shadow:inset 0 0 0 1px var(--line); }
-.legend i.top { background:var(--glow-soft); box-shadow:inset 0 0 0 1px var(--glow); }
+.legend i.top { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); }
 .month { scroll-margin-top:16px; margin-top:40px; }
 .month h2 { margin-bottom:12px; }
 .month th { padding:12px 8px; }
@@ -152,10 +183,10 @@ th { font-weight:500; font-size:14px; text-align:left; padding:8px; color:var(--
 td time { display:block; font-weight:500; padding:0 4px 4px; }
 td.out time { color:var(--muted); font-weight:400; }
 .month td.cheap { background:var(--cheap); }
-.month td.top { background:var(--glow-soft); }
-td.top time, td.top .win { color:var(--glow); }
+.month td.top { background:var(--accent-soft); }
+td.top time, td.top .win { color:var(--accent); }
 td.flash { animation:flash 1.6s ease-out; }
-@keyframes flash { 0%,60% { box-shadow:inset 0 0 0 3px var(--glow); } 100% { box-shadow:inset 0 0 0 3px transparent; } }
+@keyframes flash { 0%,60% { box-shadow:inset 0 0 0 3px var(--accent); } 100% { box-shadow:inset 0 0 0 3px transparent; } }
 .price { display:flex; flex-wrap:wrap; gap:0 4px; align-items:center; padding:4px 0 4px 4px; border-radius:6px; color:var(--muted); text-decoration:none; font-size:15px; line-height:1.25; letter-spacing:-.02em; }
 .price .city { white-space:nowrap; font-size:14px; letter-spacing:-.04em; }
 .price .won { margin-left:auto; }
@@ -170,22 +201,21 @@ footer { margin-top:40px; color:var(--muted); font-size:14px; max-width:70ch; }
 #tip { position:fixed; z-index:9; pointer-events:none; background:var(--ink); color:var(--on-ink); padding:4px 12px; border-radius:8px; font-size:15px; white-space:nowrap; }
 
 /* 가격을 누르면 열리는 비교 창 */
-#compare { width:calc(100% - 24px); max-width:400px; border:0; border-radius:24px; padding:24px; background:var(--raised); color:var(--ink); }
+#compare { width:calc(100% - 24px); max-width:400px; border:0; border-radius:24px; padding:24px; background:var(--panel); color:var(--ink); }
 #compare::backdrop { background:var(--backdrop); }
 #compare h2 { margin:0; font-size:20px; }
 #compare p { margin:4px 0 0; color:var(--muted); }
-#compare p b { color:var(--glow); font-size:28px; font-weight:500; letter-spacing:-.03em; }
+#compare p b { color:var(--ink); font-size:28px; font-weight:700; letter-spacing:-.03em; }
 #compare a, #compare button { display:block; width:100%; min-height:48px; margin-top:12px; padding:12px; border:1px solid var(--muted); border-radius:99px; text-align:center; text-decoration:none; color:var(--ink); background:none; font-weight:600; line-height:1.4; }
 #compare a:hover, #compare button:hover { background:var(--line); }
 #compare a.first { margin-top:20px; border-color:transparent; background:var(--ink); color:var(--on-ink); }
-#compare a.first:hover { background:var(--glow); }
+#compare a.first:hover { background:var(--muted); }
 #compare a + p { margin-top:16px; font-size:15px; }
 #compare button { border-color:transparent; color:var(--muted); font-weight:500; }
 
 /* 넓은 화면의 주말 일정은 가장 싼 주말과 표를 나란히 둔다 */
 @media (min-width:980px) {
   .weekend:not(:has(.many)) { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,8fr); gap:40px; align-items:start; }
-  .weekend:not(:has(.many)) .answer { position:sticky; top:40px; padding-top:20px; }
   .weekend:not(:has(.many)) .weekends { margin-top:0; }
 }
 @media (max-width:760px) {
@@ -196,9 +226,11 @@ footer { margin-top:40px; color:var(--muted); font-size:14px; max-width:70ch; }
   #nights label { padding:0 8px; }
   .picker summary::after { width:7px; height:7px; margin:0 4px 4px; }
   .menu { left:8px; right:8px; width:auto; }
-  .view { margin-top:32px; }
+  .view { margin-top:24px; }
+  .trip { padding:16px 12px; }
   .weekends { margin:32px -8px 0; padding:20px 12px 8px; }
   .weekends th { padding:8px 4px; letter-spacing:-.04em; }
+  .weekends thead .key { display:block; width:auto; height:4px; margin:0 0 4px 8px; }
   .weekends th:first-child { width:66px; }
   .weekends tbody th { font-size:15px; }
   .weekends td > * { padding:8px 4px; }
@@ -226,7 +258,7 @@ footer { margin-top:40px; color:var(--muted); font-size:14px; max-width:70ch; }
   .solo .price.win { font-size:13px; }
   .none { font-size:13px; }
 }
-@media (prefers-reduced-motion: reduce) { td.flash { animation:none; box-shadow:inset 0 0 0 3px var(--glow); } }
+@media (prefers-reduced-motion: reduce) { td.flash { animation:none; box-shadow:inset 0 0 0 3px var(--accent); } }
 </style>
 </head>
 <body>
@@ -346,11 +378,10 @@ function discount(c) {
   return Math.round((1 - c.low / usual) * 100);
 }
 const offText = (c, word) => { const n = discount(c); return el("small", { className: n > 0 ? "off down" : "off" },
-  n === null ? "비교할 가격 부족" : n > 0 ? `보통 ${word}보다 ${n}% 쌈` : `보통 ${word}과 비슷`); };
+  n === null ? "비교할 가격 부족" : n > 0 ? `보통 ${word}보다 ${n}%\u00a0쌈` : `보통 ${word}과 비슷`); };
 const ranked = () => Object.values(city).sort((a, b) => (a.low ?? Infinity) - (b.low ?? Infinity));
 const months = [...new Set(days.map(d => d.slice(0, 7)))];
 
-// 자리(slot)가 색을 정한다. 다른 도시를 빼도 남은 도시의 색은 바뀌지 않는다.
 let slots = Array(MAX).fill(null);
 function restore() {
   let saved;
@@ -358,7 +389,7 @@ function restore() {
   const list = Array.isArray(saved) ? saved.slice(0, MAX) : D.main;
   list.forEach((c, i) => { if (city[c]?.any) slots[i] = c; });
 }
-const chosen = () => slots.flatMap((c, i) => c ? [{ ...city[c], color: `var(--s${i})` }] : []);
+const chosen = () => slots.flatMap(c => c ? [{ ...city[c], color: `var(--${c})` }] : []);
 
 function choose(next) {
   slots = next;
@@ -401,11 +432,15 @@ function drawAnswer(list) {
     return;
   }
   const order = c => c.low ? discount(c) ?? -1 : -2;
-  const rows = [...list].sort((a, b) => order(b) - order(a) || a.low - b.low).map(c => el("li", {}, c.low
-    ? el("button", { type: "button", title: "예약처 보기", onclick: e => compare(e, c, c.best) },
-        el("b", {}, c.name), el("strong", {}, won(c.low), el("span", {}, "원")),
-        el("small", {}, `${say(c.best)} 출발`), offText(c, "주말"))
-    : el("div", {}, el("b", {}, c.name), el("small", {}, "직항 가격 없음"))));
+  const line = (...kids) => el("span", {}, ...kids);
+  const rows = [...list].sort((a, b) => order(b) - order(a) || a.low - b.low).map(c => {
+    if (!c.low) return el("li", {}, el("div", { className: "ticket blank" }, c.name, el("small", {}, "직항 가격 없음")));
+    const back = addDays(c.best, c.fares[c.best].n);
+    return el("li", {}, el("button", { className: "ticket", type: "button", style: { "--c": c.color }, onclick: e => compare(e, c, c.best) },
+      el("span", { className: "trip" }, el("b", {}, D.origin), el("i"), el("b", {}, c.code), line("부산"), line(c.name),
+        el("span", { className: "when" }, say(c.best)), el("span", { className: "when" }, say(back))),
+      el("span", { className: "stub" }, el("strong", {}, `${won(c.low)}원`), offText(c, "주말"), el("span", { className: "go" }, "예약처 보기"))));
+  });
   $("answer").replaceChildren(el("h2", {}, "도시별 가장 싼 주말"),
     el("p", {}, "많이 내린 순서입니다. 누르면 예약처가 열립니다."), el("ul", {}, ...rows));
 }
@@ -413,7 +448,7 @@ function drawAnswer(list) {
 function drawLegend() {
   const weekend = view.when === "weekend", word = weekend ? "주말" : "날";
   $("legend").replaceChildren(
-    el("li", {}, el("i", { className: "top" }), weekend ? "그 도시에서 가장 싼 주말" : "가장 싼 날"),
+    weekend ? el("li", {}, "색칠한 칸은 그 도시에서 가장 싼 주말") : el("li", {}, el("i", { className: "top" }), "가장 싼 날"),
     ...(weekend ? [] : [el("li", {}, el("i"), "싼 날 10위 안")]),
     el("li", {}, `보통 ${word}은 앞으로 3개월 가격의 중간값`),
     el("li", {}, `굵은 글씨는 그 ${word} 가장 싼 도시`),
@@ -457,13 +492,13 @@ function drawWeekends(list) {
     rows.push({ sat, best, low: Math.min(...best.map(b => b?.won ?? Infinity)) });
   }
   const head = el("tr", {}, el("th", { scope: "col" }, "주말"), ...list.map(c => {
-    const th = el("th", { scope: "col" }, c.short);
+    const th = el("th", { scope: "col", style: { "--c": c.color } }, el("span", { className: "key" }), c.short);
     if (c.fetched && c.fetched !== D.start) th.append(el("small", {}, `${+c.fetched.slice(5, 7)}/${+c.fetched.slice(8)} 조회`));
     return th;
   }));
   const body = rows.map(r => el("tr", {}, el("th", { scope: "row" }, MD(r.sat)), ...r.best.map((b, i) => {
     if (!b) return el("td", {}, el("span", {}, "–"));
-    return el("td", { className: b.won === list[i].low ? "top" : "" },
+    return el("td", { className: b.won === list[i].low ? "top" : "", style: { "--c": list[i].color } },
       el("a", { className: b.won === r.low ? "win" : "", target: "_blank", rel: "noopener", href: google(list[i].code, b.d, b.n),
         onclick: e => compare(e, list[i], b.d),
         title: `${list[i].name} ${say(b.d)} 출발, ${say(addDays(b.d, b.n))} 귀국` },
